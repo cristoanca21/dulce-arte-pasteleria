@@ -8,7 +8,9 @@ import ProductDetailModal from '../components/ProductDetailModal';
 import CartDrawer from '../components/CartDrawer';
 import CheckoutModal from '../components/CheckoutModal';
 import InventoryManagerModal from '../components/InventoryManagerModal';
+import RecommendationsSection from '../components/RecommendationsSection';
 import Footer from '../components/Footer';
+import { trackEvent } from '../lib/analytics';
 import { INITIAL_PRODUCTS, CATEGORIES } from '../data/products';
 import { Check, Sparkles, Filter, ChevronRight, Boxes } from 'lucide-react';
 
@@ -116,6 +118,7 @@ export default function Home() {
     }
 
     saveCart(newCart);
+    trackEvent('add_to_cart', 'Ecommerce', product.name, product.price);
     showToast(`🧁 "${product.name}" agregado al carrito`);
   };
 
@@ -167,6 +170,7 @@ export default function Home() {
   const handleQuickView = (product) => {
     setSelectedProduct(product);
     setIsDetailOpen(true);
+    trackEvent('view_item', 'Catalog', product.name, product.price);
   };
 
   // Checkout Flow
@@ -187,6 +191,7 @@ export default function Home() {
     });
     saveProducts(updated);
     saveCart([]);
+    trackEvent('purchase', 'Checkout', orderId, checkoutSummary?.total || 0);
     showToast(`✅ Pedido ${orderId} registrado. Inventario descontado.`);
   };
 
@@ -257,8 +262,17 @@ export default function Home() {
           onSelectCategory={(catId) => {
             setSelectedCategory(catId);
             setSearchTerm('');
+            trackEvent('filter_category', 'Navigation', catId);
           }}
           productsCountByCategory={productsCountByCategory}
+        />
+
+        {/* Product Recommendations Engine */}
+        <RecommendationsSection
+          products={products}
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onQuickView={handleQuickView}
         />
 
         {/* Product Grid */}
